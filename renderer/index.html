@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src http://127.0.0.1:* http://localhost:*;">
+  <title>AGY SSH — SSH 终端管理器</title>
+  <link rel="stylesheet" href="./desktop.css">
+</head>
+<body>
+  <script>
+    (() => {
+      const desktop = window.__AGY_SSH_DESKTOP__;
+      const saved = (() => {
+        try { return localStorage.getItem("as_desktop_theme"); } catch { return null; }
+      })();
+      const initialDark = saved === "dark"
+        ? true
+        : saved === "light"
+          ? false
+          : (desktop ? !!desktop.isDark : window.matchMedia("(prefers-color-scheme: dark)").matches);
+      document.documentElement.classList.toggle("theme-dark", initialDark);
+      document.body.classList.toggle("theme-dark", initialDark);
+      if (saved === "dark" || saved === "light") {
+        desktop?.setTheme?.(saved).catch?.(() => {});
+      }
+    })();
+  </script>
+  <script src="./panel.js"></script>
+</body>
+</html>
