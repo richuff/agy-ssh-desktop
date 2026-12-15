@@ -1,0 +1,74 @@
+{
+  "name": "agy-ssh-desktop",
+  "version": "2.1.0",
+  "description": "Standalone Electron SSH Manager ported from agy-ssh with persistent shell sessions, SFTP file explorer, and universal Stdio + Streamable HTTP/SSE MCP server.",
+  "author": "richuff",
+  "license": "MIT",
+  "type": "module",
+  "main": "electron/main.mjs",
+  "bin": {
+    "agy-ssh-mcp": "./mcp-server.mjs"
+  },
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron .",
+    "server": "node backend/server.mjs",
+    "mcp": "node mcp-server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win nsis",
+    "dist:portable": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "ssh2": "^1.17.0"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "^26.15.3"
+  },
+  "build": {
+    "appId": "com.richuff.agy-ssh-desktop",
+    "productName": "AGY SSH",
+    "artifactName": "AGY-SSH-${version}-${arch}.${ext}",
+    "npmRebuild": false,
+    "asar": true,
+    "asarUnpack": [
+      "mcp-server.mjs",
+      "backend/**/*",
+      "node_modules/**/*"
+    ],
+    "files": [
+      "electron/**/*",
+      "backend/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "mcp-server.mjs",
+      "package.json",
+      "!node_modules/electron/**/*",
+      "!node_modules/electron-builder/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "artifactName": "AGY-SSH-Setup-${version}-${arch}.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}
