@@ -2,7 +2,7 @@ English | [简体中文](README.zh-CN.md)
 
 # AGY SSH Desktop (Electron)
 
-A standalone **Electron desktop application** port of [`agy-ssh`](../agy-ssh) that preserves 100% of its features and UI. It exposes all 12 SSH MCP tools over **Stdio MCP**, **Streamable HTTP MCP** and **Legacy HTTP+SSE MCP**, so any AI agent (Claude Code, Codex, Cursor, Antigravity, Windsurf, Cline, Dify, n8n, OpenAI Agents SDK, LangChain, etc.) can call them directly.
+A standalone **Electron desktop application** port of [`agy-ssh`](https://github.com/richuff/agy-ssh) that preserves 100% of its features and UI. It exposes all 12 SSH MCP tools over **Stdio MCP**, **Streamable HTTP MCP** and **Legacy HTTP+SSE MCP**, so any AI agent (Claude Code, Codex, Cursor, Antigravity, Windsurf, Cline, Dify, n8n, OpenAI Agents SDK, LangChain, etc.) can call them directly.
 
 ## Highlights
 
