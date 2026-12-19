@@ -1,61 +1,63 @@
+English | [简体中文](README.zh-CN.md)
+
 # AGY SSH Desktop (Electron)
 
-将 [`agy-ssh`](../agy-ssh) 全量移植为独立 **Electron 桌面应用**，保留 100% 一致的功能与界面样式，并同时通过 **Stdio MCP**、**Streamable HTTP MCP**、**Legacy HTTP+SSE MCP** 三种标准协议暴露全部 12 个 SSH MCP 工具，可供任意 AI Agent（Claude Code、Codex、Cursor、Antigravity、Windsurf、Cline、Dify、n8n、OpenAI Agents SDK、LangChain 等）无缝调用。
+A standalone **Electron desktop application** port of [`agy-ssh`](../agy-ssh) that preserves 100% of its features and UI. It exposes all 12 SSH MCP tools over **Stdio MCP**, **Streamable HTTP MCP** and **Legacy HTTP+SSE MCP**, so any AI agent (Claude Code, Codex, Cursor, Antigravity, Windsurf, Cline, Dify, n8n, OpenAI Agents SDK, LangChain, etc.) can call them directly.
 
-## 核心特性
+## Highlights
 
-- **1:1 界面与功能移植**：完整保留 `agy-ssh` 全部能力与视觉设计（深浅色主题切换、多会话标签页隔离、命令行与输出语法高亮、远程 SFTP 文件管理器、拖拽上传、代码/图片文件预览与右上角图标工具栏、凭据 AES-256-GCM 加密管理、主机指纹校验与命令历史）。
-- **零迁移复用数据**：默认共享 `~/.agy-ssh`（直接继承 `servers.json`、`credentials.json`、`known_hosts.json`、`history.json`），同时使用独立默认端口 `18762`（端口被占用时自动顺延）和独立运行文件 `~/.agy-ssh/desktop-port.json`，与 Antigravity 插件共存零冲突。
-- **全协议 MCP 暴露 + 实时终端联动**：
-  1. **Stdio MCP (`mcp-server.mjs`)**：桌面端打开时自动发现并连接桌面端长会话池，Agent 执行的命令实时同步显示到桌面端终端（带 `🤖 MCP` 徽标）；桌面端关闭时自动无感降级到本地无头后端，不中断 Agent 工作。
-  2. **Streamable HTTP MCP (`http://127.0.0.1:18762/mcp`)**：标准 MCP HTTP 端点，支持 `Mcp-Session-Id` 与批量 JSON-RPC。
-  3. **Legacy HTTP+SSE MCP (`http://127.0.0.1:18762/sse`)**：兼容旧版 SSE MCP 客户端。
-- **桌面端一键复制 MCP 配置**：点击右上角 **MCP** 按钮即可查看运行状态、一键复制各类客户端 JSON / CLI 接入配置，并支持开启/关闭 Bearer Token 强制鉴权与 Token 轮换。
+- **1:1 UI and feature port**: keeps every `agy-ssh` capability and design (light/dark theme, isolated multi-session tabs, command line and output syntax highlighting, remote SFTP file manager, drag-and-drop upload, code/image preview with top-right icon toolbar, AES-256-GCM encrypted credential storage, host fingerprint verification and command history).
+- **Zero-migration data sharing**: shares `~/.agy-ssh` by default (inherits `servers.json`, `credentials.json`, `known_hosts.json`, `history.json`), while using a separate default port `18762` (auto-increments if occupied) and runtime file `~/.agy-ssh/desktop-port.json`, so it coexists with the Antigravity plugin without conflicts.
+- **Full-protocol MCP exposure + live terminal mirroring**:
+  1. **Stdio MCP (`mcp-server.mjs`)**: when the desktop app is open, it automatically discovers and connects to the desktop's long-lived session pool. Commands run by agents appear in the desktop terminal in real time (with a `🤖 MCP` badge). When the desktop app is closed, it falls back seamlessly to a local headless backend so agents keep working.
+  2. **Streamable HTTP MCP (`http://127.0.0.1:18762/mcp`)**: standard MCP HTTP endpoint with `Mcp-Session-Id` and batch JSON-RPC support.
+  3. **Legacy HTTP+SSE MCP (`http://127.0.0.1:18762/sse`)**: compatible with older SSE MCP clients.
+- **One-click MCP config copy in the desktop app**: click the **MCP** button in the top-right to see runtime status, copy JSON / CLI connection configs for common clients, and toggle mandatory Bearer Token authentication or rotate the token.
 
-## 快速启动
+## Quick start
 
 ```bash
-# 启动 Electron 桌面端（内置本地 HTTP API + HTTP/SSE MCP 服务）
+# Start the Electron desktop app (bundled local HTTP API + HTTP/SSE MCP server)
 npm start
 
-# 仅以无头模式运行后端 + HTTP/SSE MCP（不启动 GUI）
+# Run only the backend in headless mode + HTTP/SSE MCP (no GUI)
 npm run server
 
-# 运行自动化测试
+# Run automated tests
 npm test
 
-# 打包 Windows 便携版 / 安装包
+# Package a Windows portable build / installer
 npm run dist:portable
 npm run dist:win
 ```
 
-## 暴露的 12 个 MCP 工具
+## Exposed MCP tools (12)
 
-| 工具名 | 说明 |
+| Tool | Description |
 | :--- | :--- |
-| `ssh_list_servers` | 列出已配置的 SSH 服务器 |
-| `ssh_session_start` | 开启持久化交互式 Shell 会话并返回短别名与 ID |
-| `ssh_session_send` | 在指定持久化会话中执行命令（保留 cwd 与环境变量） |
-| `ssh_session_list` | 列出活跃 SSH 会话及状态 |
-| `ssh_session_close` | 关闭单个或全部（`all`）SSH 会话 |
-| `ssh_execute` | 在服务器默认持久会话中执行命令 |
-| `ssh_exec_batch` | 批量顺序执行多条命令 |
-| `ssh_connection_status` | 查看/重连/断开/清理连接池 |
-| `ssh_health_check` | 服务器健康检查 |
-| `ssh_history` | 查询命令执行历史 |
-| `ssh_upload` | SFTP 上传本地文件到远端 |
-| `ssh_download` | SFTP 下载远端文件到本地 |
+| `ssh_list_servers` | List configured SSH servers |
+| `ssh_session_start` | Start a persistent interactive shell session and return a short alias and ID |
+| `ssh_session_send` | Run a command in a persistent session (keeps cwd and environment variables) |
+| `ssh_session_list` | List active SSH sessions and their status |
+| `ssh_session_close` | Close one or all (`all`) SSH sessions |
+| `ssh_execute` | Run a command in the server's default persistent session |
+| `ssh_exec_batch` | Run multiple commands sequentially in one call |
+| `ssh_connection_status` | Inspect / reconnect / disconnect / clear the connection pool |
+| `ssh_health_check` | Server health check |
+| `ssh_history` | Query command execution history |
+| `ssh_upload` | Upload a local file to the remote host over SFTP |
+| `ssh_download` | Download a remote file to the local machine over SFTP |
 
-## 任意 AI Agent 接入示例
+## Connecting any AI agent
 
-### 1. Stdio MCP（通用推荐：Claude Code / Cursor / Antigravity / Windsurf / Cline）
+### 1. Stdio MCP (recommended; Claude Code / Cursor / Antigravity / Windsurf / Cline)
 
 ```json
 {
   "mcpServers": {
     "agy-ssh": {
       "command": "node",
-      "args": ["D:\\Mygit\\agy-ssh-desktop\\mcp-server.mjs"]
+      "args": ["<path-to>\\agy-ssh-desktop\\mcp-server.mjs"]
     }
   }
 }
@@ -66,16 +68,16 @@ npm run dist:win
 ```toml
 [mcp_servers.agy-ssh]
 command = "node"
-args = ["D:\\Mygit\\agy-ssh-desktop\\mcp-server.mjs"]
+args = ["<path-to>\\agy-ssh-desktop\\mcp-server.mjs"]
 ```
 
-### 3. Streamable HTTP MCP（Claude Code / Cursor / SDK / 脚本）
+### 3. Streamable HTTP MCP (Claude Code / Cursor / SDK / scripts)
 
 ```bash
 claude mcp add --transport http agy-ssh http://127.0.0.1:18762/mcp
 ```
 
-或 JSON 配置：
+Or JSON config:
 
 ```json
 {
@@ -88,16 +90,16 @@ claude mcp add --transport http agy-ssh http://127.0.0.1:18762/mcp
 }
 ```
 
-### 4. Legacy SSE MCP（Dify / n8n / 旧版客户端）
+### 4. Legacy SSE MCP (Dify / n8n / older clients)
 
-直接填写 SSE 地址：`http://127.0.0.1:18762/sse`（开启强制鉴权后可在桌面端 MCP 弹窗一键复制带 Token 地址或 Bearer Header）。
+Use the SSE URL `http://127.0.0.1:18762/sse` directly. With mandatory authentication enabled, copy the tokenized URL or Bearer header from the MCP dialog in the desktop app.
 
-## 环境变量
+## Environment variables
 
-| 变量 | 默认值 | 说明 |
+| Variable | Default | Description |
 | :--- | :--- | :--- |
-| `AGY_SSH_DATA_DIR` | `~/.agy-ssh` | 服务器配置、加密凭据与日志目录 |
-| `AGY_SSH_DESKTOP_PORT` | `18762` | 桌面端后端与 HTTP/SSE MCP 监听端口 |
-| `AGY_SSH_MCP_REQUIRE_AUTH` | `0` | 设为 `1` 强制本机非浏览器 HTTP/SSE MCP 携带 Bearer Token |
-| `AGY_SSH_MCP_NO_FALLBACK` | `0` | 设为 `1` 禁止 Stdio MCP 在桌面端未运行时降级为无头后端 |
-| `AGY_SSH_IDLE_TIMEOUT_MS` | `1800000` | 空闲会话自动回收时间（毫秒，`0` 禁用） |
+| `AGY_SSH_DATA_DIR` | `~/.agy-ssh` | Directory for server config, encrypted credentials and logs |
+| `AGY_SSH_DESKTOP_PORT` | `18762` | Port of the desktop backend and HTTP/SSE MCP server |
+| `AGY_SSH_MCP_REQUIRE_AUTH` | `0` | Set to `1` to require a Bearer Token for non-browser HTTP/SSE MCP requests |
+| `AGY_SSH_MCP_NO_FALLBACK` | `0` | Set to `1` to prevent Stdio MCP from falling back to the headless backend when the desktop app is not running |
+| `AGY_SSH_IDLE_TIMEOUT_MS` | `1800000` | Idle session reclamation time in milliseconds (`0` disables) |
